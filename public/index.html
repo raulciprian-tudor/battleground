@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Battleground</h1>
+      <p>Name two fighters. Anything goes.</p>
+    </header>
+
+    <form id="fight-form" novalidate>
+      <div class="field">
+        <label for="fighter-1">Fighter one</label>
+        <input id="fighter-1" type="text" placeholder="10 cows" autocomplete="off" aria-describedby="error-1">
+        <p class="field-error" id="error-1" aria-live="polite"></p>
+      </div>
+      <span class="versus" aria-hidden="true">VS</span>
+      <div class="field">
+        <label for="fighter-2">Fighter two</label>
+        <input id="fighter-2" type="text" placeholder="10 lions" autocomplete="off" aria-describedby="error-2">
+        <p class="field-error" id="error-2" aria-live="polite"></p>
+      </div>
+      <button id="fight-button" type="submit">Fight!</button>
+    </form>
+
+    <div id="loading" class="loading" role="status" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p>The fighters are warming up…</p>
+    </div>
+
+    <p id="request-error" class="request-error" role="alert" hidden></p>
+
+    <section id="result" aria-labelledby="winner" hidden>
+      <h2 id="winner" tabindex="-1"></h2>
+      <div class="cards">
+        <article class="card">
+          <h3 class="card-name"></h3>
+          <img class="card-art" src="placeholder.svg" alt="" width="320" height="240">
+          <p class="card-odds"></p>
+        </article>
+        <article class="card">
+          <h3 class="card-name"></h3>
+          <img class="card-art" src="placeholder.svg" alt="" width="320" height="240">
+          <p class="card-odds"></p>
+        </article>
+      </div>
+      <p id="story" class="story"></p>
+    </section>
+  </main>
+</body>
+</html>
