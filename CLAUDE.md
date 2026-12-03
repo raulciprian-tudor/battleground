@@ -23,8 +23,8 @@ Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: 
 
 - `server.js` is a local-only stand-in for Vercel. It serves `public/` and maps `/api/<name>` to `api/<name>.js`, calling the export named after the HTTP method.
 - API handlers use the web-standard signature (`export async function POST(request)` returning a `Response`) so they can move to Vercel in stage 7. Keep Node-specific `req`/`res` code in `server.js`. Request bodies are capped at 10 KB there.
-- `lib/` holds server-only modules, such as the judge's system prompt. Anything under `public/` is served to the browser, so keys and prompts stay out of it.
-- `public/js/validate.js` holds the input rules for both sides: the browser and `api/verdict.js` import the same file.
+- `lib/` holds server-only modules, such as the judge's system prompt and the art prompt. Anything under `public/` is served to the browser, so keys and prompts stay out of it.
+- `public/js/validate.js` holds the input rules for both sides: the browser and both API handlers import the same file.
 
 ### Verdict flow (stage 2)
 
@@ -33,6 +33,12 @@ Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: 
 Claude does not choose the winner. It returns odds and one story per possible winner, and the server does a weighted random roll and sends only the matching story. The reply's shape comes from a Zod schema passed as structured output, so `lib/judge-prompt.js` deliberately contains no format instructions. Odds limits, story length and the fallback for refusals are listed in stage 2 of `project-build.md`.
 
 `api/verdict.js` validates input, `lib/judge.js` calls Claude (retry once, generic fallback on refusal or a second bad reply, API errors become a 502), `lib/verdict-schema.js` holds the schema and `lib/verdict-rules.js` holds the server checks, the roll, labels and the fallback.
+
+### Art flow (stage 3)
+
+After showing the verdict, `app.js` posts `{ fighter: name }` to `/api/art` once per card, in parallel, and gets `{ image }` as a JPEG data URL. It sends `name`, not `label`. Each card handles its own failure with `placeholder.svg`, and a fight counter drops images that arrive after a newer fight has started.
+
+`api/art.js` validates input and maps errors (422 for a moderation refusal, 502 otherwise), `lib/art.js` calls OpenAI and `lib/art-prompt.js` holds the fixed style prompt. The model and request settings are listed in stage 3 of `project-build.md`. Every art request costs money.
 
 ## Rules
 

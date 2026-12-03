@@ -96,16 +96,66 @@ Never commit the key, paste it into a chat or put it in anything under `public/`
 
 **Goal:** each fighter appears on a creature card with its own art.
 
-- [ ] Create the OpenAI API key and add it to `.env.local`
-- [ ] Check which image model is currently available on your account
-- [ ] Build `/api/art`: one fighter in, one image out
-- [ ] Write one fixed style prompt: original creature-card illustration, no text, no logos
-- [ ] Request a compressed JPEG and keep the response under 4.5 MB (Vercel's limit, which matters in stage 7)
-- [ ] Build the card frame and name in HTML/CSS
-- [ ] Show the verdict first, then fill in each image as it arrives
-- [ ] Show placeholder art if generation fails or is refused
+### Art rules
 
-**Done when:** a fight shows the verdict and two cards in a consistent style, and one failed image doesn't break the result.
+- One image per fighter, made from the cleaned `name`, not the `label`. A group ("10 cows") gets one image showing the group.
+- One fixed style prompt for every fighter: an original creature-card style illustration with no text, letters, logos, borders or card frame, and no existing franchise's characters or card design.
+- The image model draws only the illustration. The frame, name and odds are HTML/CSS.
+- A failed or refused image never hides the verdict or the other card.
+
+### Image request
+
+| Setting | Value | Why |
+|---|---|---|
+| `model` | `gpt-image-2.6-flare` | OpenAI's newer model for fast iteration. The `sunburst` variant is aimed at detailed work |
+| `size` | `1024x768` | 4:3, the same shape as the card art |
+| `quality` | `low` | Cheapest and fastest. Try `medium` if the art isn't good enough |
+| `output_format` | `jpeg` | Faster than PNG and much smaller |
+| `output_compression` | `80` | Keeps the response far below 4.5 MB |
+| `moderation` | `auto` | The default filtering |
+
+- The image comes back as base64 in `data[0].b64_json`.
+- A refused prompt returns the error code `moderation_blocked`. Don't retry it with the same prompt.
+- OpenAI says complex prompts can take up to 2 minutes. Timeouts are handled in stage 5.
+- Cost is billed by tokens ($30 per million image output tokens as of December 2026), and there is no published per-image price for this model. Check the usage page after a few test fights.
+
+### `/api/art`
+
+- Request: `POST { "fighter": "10 cows" }`
+- Success: `{ "image": "data:image/jpeg;base64,..." }`
+- Errors: 400 for invalid input, 422 for a refused prompt, 502 for any other OpenAI failure. The browser shows placeholder art for all of them.
+
+### OpenAI API key
+
+The key goes in `.env.local`, next to the Anthropic one:
+
+```
+OPENAI_API_KEY=your-key-here
+```
+
+The same care applies as in stage 2: never commit it, paste it into a chat or put it in anything under `public/`. Restart `npm run dev` after changing the file.
+
+If image requests are rejected although the key is valid, check the account's credits and whether OpenAI asks for [organization verification](https://platform.openai.com/settings/organization/general).
+
+### Tasks
+
+- [x] Create the OpenAI API key and add it to `.env.local`
+- [x] Check which image model is currently available on your account (the key lists `gpt-image-2`, and the `flare` and `sunburst` variants of `gpt-image-2.5` and `gpt-image-2.6`)
+- [x] Install the official SDK (`openai`)
+- [x] Add input rules for a single fighter to `public/js/validate.js` and use them on the server
+- [x] Write the fixed style prompt in `lib/`, with the fighter name clearly delimited (hardened in stage 6)
+- [x] Build `/api/art`: one fighter in, one image out, written as a standard request/response handler, with the settings above
+- [x] Check that the response is under 4.5 MB (Vercel's limit, which matters in stage 7)
+- [x] Build the card frame and name in HTML/CSS
+- [x] Show the verdict first, then request both images in parallel and fill in each one as it arrives
+- [x] Show a loading state on each card while its art is being made
+- [x] Ignore images that arrive after a newer fight has started
+- [x] Show placeholder art if generation fails or is refused
+- [x] Update the image `alt` text to match what is shown: loading, art or placeholder
+
+**Done when:** a fight shows the verdict and two cards in a consistent style, and one failed image doesn't break the result. Group fighters and identical ones ("a duck" vs "a duck") get two cards with art.
+
+---
 
 ## Stage 4: BattleDex
 

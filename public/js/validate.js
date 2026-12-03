@@ -5,13 +5,18 @@ export function cleanName(value) {
   return String(value ?? '').trim().replace(/\s+/g, ' ');
 }
 
-// Returns an error message per field, or an empty string when the field is fine.
+// Returns the cleaned name and an error message, which is empty when the name is fine.
+export function validateFighter(value) {
+  const name = cleanName(value);
+  let error = '';
+  if (!name) error = 'Enter a fighter.';
+  else if (name.length > MAX_NAME_LENGTH) error = `Keep it to ${MAX_NAME_LENGTH} characters or fewer.`;
+  return { name, error };
+}
+
+// The same rules for both fighters, with an error message per field.
 export function validateFighters(first, second) {
-  const names = [cleanName(first), cleanName(second)];
-  const errors = names.map((name) => {
-    if (!name) return 'Enter a fighter.';
-    if (name.length > MAX_NAME_LENGTH) return `Keep it to ${MAX_NAME_LENGTH} characters or fewer.`;
-    return '';
-  });
-  return { names, errors, valid: errors.every((error) => !error) };
+  const results = [first, second].map(validateFighter);
+  const errors = results.map(({ error }) => error);
+  return { names: results.map(({ name }) => name), errors, valid: errors.every((error) => !error) };
 }

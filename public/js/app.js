@@ -11,6 +11,10 @@ const winnerHeading = document.querySelector('#winner');
 const story = document.querySelector('#story');
 const cards = [...document.querySelectorAll('.card')];
 
+const PLACEHOLDER = 'placeholder.svg';
+// Counts fights, so art that arrives late can't land on a newer fight's cards.
+let currentFight = 0;
+
 // The attribute stops typing past the limit; validate.js remains the actual rule.
 inputs.forEach((input, i) => {
   input.maxLength = MAX_NAME_LENGTH;
@@ -44,12 +48,45 @@ function showResult({ fighters, winnerIndex, story: text }) {
   cards.forEach((card, i) => {
     card.classList.toggle('winner', i === winnerIndex);
     card.querySelector('.card-name').textContent = fighters[i].label;
-    card.querySelector('.card-art').alt = `Placeholder art for ${fighters[i].label}`;
     card.querySelector('.card-odds').textContent = `Odds: ${fighters[i].odds}%`;
   });
   story.textContent = text;
   result.hidden = false;
   winnerHeading.focus();
+}
+
+async function requestArt(name) {
+  const response = await fetch('/api/art', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fighter: name }),
+  });
+  if (!response.ok) throw new Error(`Art request failed: ${response.status}`);
+  const { image } = await response.json();
+  // Make sure the browser can read the picture before it replaces the placeholder.
+  const probe = new Image();
+  probe.src = image;
+  await probe.decode();
+  return image;
+}
+
+function setArt(card, { src, alt, isLoading = false }) {
+  const art = card.querySelector('.card-art');
+  art.src = src;
+  art.alt = alt;
+  card.querySelector('.card-window').classList.toggle('is-loading', isLoading);
+}
+
+// Fills in one card. A failure only affects this card.
+async function loadArt(card, { name, label }, fight) {
+  setArt(card, { src: PLACEHOLDER, alt: `Art for ${label} is loading`, isLoading: true });
+  try {
+    const image = await requestArt(name);
+    if (fight === currentFight) setArt(card, { src: image, alt: `Art of ${label}` });
+  } catch (err) {
+    console.error(err);
+    if (fight === currentFight) setArt(card, { src: PLACEHOLDER, alt: `Placeholder art for ${label}` });
+  }
 }
 
 form.addEventListener('submit', async (event) => {
@@ -63,11 +100,16 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
+  currentFight += 1;
+  const fight = currentFight;
   result.hidden = true;
   requestError.hidden = true;
   setLoading(true);
   try {
-    showResult(await requestVerdict(names));
+    const verdict = await requestVerdict(names);
+    showResult(verdict);
+    // Not awaited: the verdict is ready, and each picture arrives in its own time.
+    cards.forEach((card, i) => loadArt(card, verdict.fighters[i], fight));
   } catch (err) {
     console.error(err);
     requestError.textContent = 'The fight was called off. Please try again.';
