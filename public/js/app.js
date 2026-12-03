@@ -40,11 +40,11 @@ async function requestVerdict(names) {
 
 // Names and story text are only ever inserted with textContent.
 function showResult({ fighters, winnerIndex, story: text }) {
-  winnerHeading.textContent = `${fighters[winnerIndex].name} wins!`;
+  winnerHeading.textContent = `${fighters[winnerIndex].label} wins!`;
   cards.forEach((card, i) => {
     card.classList.toggle('winner', i === winnerIndex);
-    card.querySelector('.card-name').textContent = fighters[i].name;
-    card.querySelector('.card-art').alt = `Placeholder art for ${fighters[i].name}`;
+    card.querySelector('.card-name').textContent = fighters[i].label;
+    card.querySelector('.card-art').alt = `Placeholder art for ${fighters[i].label}`;
     card.querySelector('.card-odds').textContent = `Odds: ${fighters[i].odds}%`;
   });
   story.textContent = text;

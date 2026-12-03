@@ -74,19 +74,19 @@ Never commit the key, paste it into a chat or put it in anything under `public/`
 
 ### Tasks
 
-- [ ] Create the Anthropic API key and add it to `.env.local` (steps above)
-- [ ] Install the official SDK and Zod (`@anthropic-ai/sdk`, `zod`)
-- [ ] Build `/api/verdict` using `claude-sonnet-5-5` at low effort, written as a standard request/response handler so it can move to Vercel later
-- [ ] Have Claude return structured JSON (odds for each side and a story for each outcome) using the Zod schema above
-- [ ] Prompt for the verdict rules above: each story has one clear winner and is 2-4 sentences
-- [ ] Remove the "names must differ" rule from stage 1, so identical matchups are allowed
-- [ ] Tell identical fighters apart in the stories and the result (for example "the left duck" and "the right duck")
-- [ ] Pick the winner on the server with a weighted random roll, by side rather than by name
-- [ ] Keep odds within a range such as 5-95, so an underdog can always win
-- [ ] Check each response on the server: valid JSON, odds in range, both stories present and 2-4 sentences. Retry once if not
-- [ ] If Claude refuses or the retry also fails the check, return a generic playful story with a randomly picked winner. API errors such as a bad key or no network still show an error
-- [ ] Validate input on the server too
-- [ ] Connect the UI and render AI text with `textContent`
+- [x] Create the Anthropic API key and add it to `.env.local` (steps above)
+- [x] Install the official SDK and Zod (`@anthropic-ai/sdk`, `zod`)
+- [x] Build `/api/verdict` using `claude-sonnet-5-5` at low effort, written as a standard request/response handler so it can move to Vercel later
+- [x] Have Claude return structured JSON (odds for each side and a story for each outcome) using the Zod schema above
+- [x] Prompt for the verdict rules above: each story has one clear winner and is 2-4 sentences
+- [x] Remove the "names must differ" rule from stage 1, so identical matchups are allowed
+- [x] Tell identical fighters apart in the stories and the result (for example "the left duck" and "the right duck")
+- [x] Pick the winner on the server with a weighted random roll, by side rather than by name
+- [x] Keep odds within a range such as 5-95, so an underdog can always win
+- [x] Check each response on the server: valid JSON, odds in range, both stories present and 2-4 sentences. Retry once if not
+- [x] If Claude refuses or the retry also fails the check, return a generic playful story with a randomly picked winner. API errors such as a bad key or no network still show an error
+- [x] Validate input on the server too
+- [x] Connect the UI and render AI text with `textContent`
 
 **Done when:** running the same matchup several times gives believable odds, funny 2-4 sentence stories and an occasional upset. Group fighters ("10 cows"), silly ones ("my alarm clock") and identical ones ("a duck" vs "a duck") all produce exactly one winner.
 
