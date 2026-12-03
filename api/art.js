@@ -1,7 +1,12 @@
+import { denyAccess } from '../lib/access.js';
 import { isRefusal, paintFighter } from '../lib/art.js';
+import { failureResponse } from '../lib/failure.js';
 import { validateFighter } from '../public/js/validate.js';
 
 export async function POST(request) {
+  const denied = denyAccess(request);
+  if (denied) return denied;
+
   let body;
   try {
     body = await request.json();
@@ -19,9 +24,9 @@ export async function POST(request) {
   } catch (err) {
     if (isRefusal(err)) {
       console.warn('Art refused by moderation');
-      return Response.json({ error: 'The artist declined this one' }, { status: 422 });
+      return Response.json({ error: 'The artist declined to paint this one.' }, { status: 422 });
     }
     console.error('Art request to OpenAI failed:', err);
-    return Response.json({ error: 'The artist is unavailable' }, { status: 502 });
+    return failureResponse(err, 'The artist');
   }
 }

@@ -1,8 +1,13 @@
+import { denyAccess } from '../lib/access.js';
+import { failureResponse } from '../lib/failure.js';
 import { judgeFight } from '../lib/judge.js';
 import { labelFighters } from '../lib/verdict-rules.js';
 import { validateFighters } from '../public/js/validate.js';
 
 export async function POST(request) {
+  const denied = denyAccess(request);
+  if (denied) return denied;
+
   let body;
   try {
     body = await request.json();
@@ -28,6 +33,6 @@ export async function POST(request) {
     });
   } catch (err) {
     console.error('Verdict request to Claude failed:', err);
-    return Response.json({ error: 'The judge is unavailable' }, { status: 502 });
+    return failureResponse(err, 'The judge');
   }
 }

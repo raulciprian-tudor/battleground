@@ -15,6 +15,8 @@ npm run dev            # http://localhost:3000, loads .env.local if present (Nod
 PORT=4000 npm run dev  # another port
 ```
 
+Both endpoints refuse every request unless `ACCESS_CODE` is set in `.env.local`.
+
 Run `npm install` first. There is no build step, linter or test suite.
 
 Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: handlers are loaded with `import()` and stay cached. Files in `public/` are read on each request.
@@ -42,9 +44,15 @@ After showing the verdict, `app.js` posts `{ fighter: name }` to `/api/art` once
 
 ### BattleDex (stage 4)
 
-`public/js/storage.js` is the only file that touches localStorage; keep it that way so a backend can replace it. Names match through `matchKey` (case and extra spaces ignored). A fight is counted when its verdict arrives, or when a fighter is saved right after it, and each character's `lastFightId` stops it being counted twice. Mirror matches (the same name on both sides) don't change records. Damaged data is never overwritten until the player resets or removes it.
+`public/js/storage.js` is the only file that touches localStorage (the BattleDex and the access code); keep it that way so a backend can replace it. Names match through `matchKey` (case and extra spaces ignored). A fight is counted when its verdict arrives, or when a fighter is saved right after it, and each character's `lastFightId` stops it being counted twice. Mirror matches (the same name on both sides) don't change records. Damaged data is never overwritten until the player resets or removes it.
 
 `app.js` runs the fight and the Save controls, `dex-view.js` draws the BattleDex view, and `image.js` downsizes art before it is saved.
+
+### Access and failures (stage 5)
+
+Both handlers call `denyAccess` (`lib/access.js`) before doing anything else, and report API errors through `failureResponse` (`lib/failure.js`). In the browser, all API calls go through `postJson` (`public/js/request.js`), and a 401 opens the access code panel. The Fight button stays disabled until the verdict and both pictures have arrived or failed. Status codes and timeouts are listed in stage 5 of `project-build.md`.
+
+To test failures without cost, point `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` at a local fake server.
 
 ## Rules
 

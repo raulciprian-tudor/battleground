@@ -35,7 +35,7 @@ h1 {
 }
 header p { margin: 4px 0 28px; color: var(--muted); }
 
-form {
+#fight-form {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   gap: 0 12px;
@@ -102,6 +102,12 @@ button:disabled { opacity: 0.5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 
 .request-error { margin-top: 24px; text-align: center; color: var(--danger); }
+.access { max-width: 360px; margin: 24px auto 0; text-align: center; }
+.access label { display: block; margin-bottom: 6px; font-weight: 600; }
+.access-row { display: flex; gap: 8px; }
+.art-problem { margin-top: 8px; padding: 6px 10px 10px; border-radius: 10px; background: var(--panel); color: var(--danger); font-size: 0.9rem; }
+.art-problem p { margin: 0 0 6px; }
+.art-problem p:last-of-type:has(+ [hidden]) { margin: 0; }
 
 #result { margin-top: 32px; }
 #winner { text-align: center; overflow-wrap: anywhere; }
@@ -153,6 +159,6 @@ button:disabled { opacity: 0.5; cursor: default; }
 .story { padding: 16px 20px; border-radius: 12px; background: var(--panel); overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {
-  form, .cards { grid-template-columns: 1fr; }
+  #fight-form, .cards { grid-template-columns: 1fr; }
   .versus { margin: 0 0 8px; justify-self: center; }
 }

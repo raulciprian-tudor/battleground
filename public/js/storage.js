@@ -1,8 +1,11 @@
-// All BattleDex storage lives in this file, so a backend can replace it later.
+// All browser storage lives in this file, so a backend can replace it later.
 import { cleanName } from './validate.js';
 
 const KEY = 'battleground.battledex';
 const VERSION = 1;
+const ACCESS_KEY = 'battleground.accessCode';
+// Holds the access code when the browser won't store it.
+let unsavedCode = '';
 
 const PROBLEMS = {
   unavailable: "This browser won't let the BattleDex use its storage, so characters can't be saved.",
@@ -124,4 +127,23 @@ export function deleteCharacter(id) {
 // Removes whatever can't be read. Readable characters are kept.
 export function repairDex() {
   write(load().entries.filter(isCharacter));
+}
+
+export function getAccessCode() {
+  try {
+    return localStorage.getItem(ACCESS_KEY) ?? unsavedCode;
+  } catch {
+    return unsavedCode;
+  }
+}
+
+export function setAccessCode(code) {
+  unsavedCode = code;
+  try {
+    // Removed first, so a failed write can't leave an old code behind.
+    localStorage.removeItem(ACCESS_KEY);
+    localStorage.setItem(ACCESS_KEY, code);
+  } catch {
+    // The code still works until the page is closed.
+  }
 }

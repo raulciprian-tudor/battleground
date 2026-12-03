@@ -47,7 +47,19 @@
         <p>The fighters are warming up…</p>
       </div>
 
-      <p id="request-error" class="request-error" role="alert" hidden></p>
+      <div id="request-error" class="request-error" role="alert" hidden>
+        <p id="request-error-text"></p>
+        <button id="request-retry" class="small-button" type="button">Try again</button>
+      </div>
+
+      <form id="access-form" class="access" hidden>
+        <p id="access-message" role="alert"></p>
+        <label for="access-code">Access code</label>
+        <div class="access-row">
+          <input id="access-code" type="password" autocomplete="current-password" maxlength="100">
+          <button class="small-button" type="submit">Unlock</button>
+        </div>
+      </form>
 
       <section id="result" aria-labelledby="winner" hidden>
         <h2 id="winner" tabindex="-1"></h2>
@@ -60,6 +72,10 @@
                 <div class="spinner"></div>
                 <p>Painting…</p>
               </div>
+            </div>
+            <div class="art-problem" role="alert" hidden>
+              <p class="art-problem-text"></p>
+              <button class="small-button retry-button" type="button">Retry art</button>
             </div>
             <p class="card-odds"></p>
             <p class="card-record" hidden></p>
@@ -74,6 +90,10 @@
                 <div class="spinner"></div>
                 <p>Painting…</p>
               </div>
+            </div>
+            <div class="art-problem" role="alert" hidden>
+              <p class="art-problem-text"></p>
+              <button class="small-button retry-button" type="button">Retry art</button>
             </div>
             <p class="card-odds"></p>
             <p class="card-record" hidden></p>

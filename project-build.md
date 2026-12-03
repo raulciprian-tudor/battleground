@@ -123,7 +123,7 @@ Never commit the key, paste it into a chat or put it in anything under `public/`
 
 - Request: `POST { "fighter": "10 cows" }`
 - Success: `{ "image": "data:image/jpeg;base64,..." }`
-- Errors: 400 for invalid input, 422 for a refused prompt, 502 for any other OpenAI failure. The browser shows placeholder art for all of them.
+- Errors: 400 for invalid input, 422 for a refused prompt, 502 for any other OpenAI failure (stage 5 adds the access code and more specific codes). The browser shows placeholder art for all of them.
 
 ### OpenAI API key
 
@@ -178,11 +178,45 @@ If image requests are rejected although the key is valid, check the account's cr
 
 **Goal:** protected against misuse and graceful when things break.
 
-- [ ] Require a shared access code, checked on the server by both endpoints
-- [ ] Set spend limits on both API accounts
-- [ ] Add timeouts, friendly error messages and retry buttons
-- [ ] Disable the Fight button while a fight is running
-- [ ] Handle refusals from either API
+### Access code
+
+Add a code of your choice to `.env.local` and restart `npm run dev`. Pick a long one that is hard to guess, since there is no rate limit until stage 7.
+
+```
+ACCESS_CODE=your-code-here
+```
+
+The browser asks for it once and remembers it. If `ACCESS_CODE` is missing, both endpoints refuse every request.
+
+### Spend limits
+
+- **Anthropic:** open [Spend limits](https://platform.claude.com/settings/spend-limits) in the Claude Console, click **Set limit** or **Adjust limit** next to the monthly spend limit and enter an amount.
+- **OpenAI:** in the project's settings, open **Limits**, choose **Edit spend limit**, enter a monthly amount and turn on **Enforce a hard limit**. Without that, the amount doesn't stop requests ([guide](https://developers.openai.com/api/docs/guides/spend-limits)).
+
+### Errors and timeouts
+
+| Status | Meaning |
+|---|---|
+| 401 | Missing or wrong access code. The browser asks for it |
+| 422 | OpenAI refused the picture. No retry button |
+| 502 | The API couldn't be reached, rejected the key or failed |
+| 503 | Rate or spend limit reached, or no access code set on the server |
+| 504 | The API took too long |
+
+| Request | Server limit | Browser limit |
+|---|---|---|
+| Verdict | 30 s per call, 45 s in total | 55 s |
+| Art | 120 s, no automatic retry | 130 s |
+
+A Claude refusal is not an error: it still gets the generic story from stage 2.
+
+### Tasks
+
+- [x] Require a shared access code, checked on the server by both endpoints
+- [ ] Set spend limits on both API accounts (steps above)
+- [x] Add timeouts, friendly error messages and retry buttons
+- [x] Disable the Fight button while a fight is running, until both pictures have arrived or failed
+- [x] Handle refusals from either API
 
 **Done when:** requests without the code are rejected, and turning off your network or using a bad key produces a readable message instead of a stuck screen.
 
