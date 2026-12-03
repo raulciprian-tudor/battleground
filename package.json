@@ -7,7 +7,8 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local server.js"
+    "dev": "node --env-file-if-exists=.env.local server.js",
+    "attacks": "node --env-file-if-exists=.env.local test/run-attacks.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

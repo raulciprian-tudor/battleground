@@ -1,8 +1,12 @@
 // Input rules, shared by the browser and the server.
 export const MAX_NAME_LENGTH = 60;
 
+// Control characters and invisible formatting, which could hide text inside a name.
+// The joiner that builds emoji (U+200D) is left alone.
+const INVISIBLE = /[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u{E0000}-\u{E007F}]/gu;
+
 export function cleanName(value) {
-  return String(value ?? '').trim().replace(/\s+/g, ' ');
+  return String(value ?? '').replace(INVISIBLE, '').trim().replace(/\s+/g, ' ');
 }
 
 // Returns the cleaned name and an error message, which is empty when the name is fine.

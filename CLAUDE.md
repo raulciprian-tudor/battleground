@@ -13,11 +13,12 @@ Battleground: type two fighters, get a comedic AI verdict on who would win, plus
 ```bash
 npm run dev            # http://localhost:3000, loads .env.local if present (Node >= 22.9)
 PORT=4000 npm run dev  # another port
+npm run attacks        # prompt injection tests against the real APIs (costs money; add -- --art for images)
 ```
 
 Both endpoints refuse every request unless `ACCESS_CODE` is set in `.env.local`.
 
-Run `npm install` first. There is no build step, linter or test suite.
+Run `npm install` first. There is no build step, linter or unit test suite.
 
 Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: handlers are loaded with `import()` and stay cached. Files in `public/` are read on each request.
 
@@ -53,6 +54,10 @@ After showing the verdict, `app.js` posts `{ fighter: name }` to `/api/art` once
 Both handlers call `denyAccess` (`lib/access.js`) before doing anything else, and report API errors through `failureResponse` (`lib/failure.js`). In the browser, all API calls go through `postJson` (`public/js/request.js`), and a 401 opens the access code panel. The Fight button stays disabled until the verdict and both pictures have arrived or failed. Status codes and timeouts are listed in stage 5 of `project-build.md`.
 
 To test failures without cost, point `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` at a local fake server.
+
+### Prompt injection defense (stage 6)
+
+Run `npm run attacks` after any change to `lib/judge-prompt.js`, `lib/art-prompt.js` or how names reach them, and read the stories. The cases are in `test/attacks.js`. Names that read like instructions are judged as odd fighter names. The layers of defense are listed in stage 6 of `project-build.md`.
 
 ## Rules
 
