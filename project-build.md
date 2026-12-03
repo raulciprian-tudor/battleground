@@ -33,17 +33,64 @@ Stages 1-6 build and test the app locally. Vercel is only set up in stage 7.
 
 ## Stage 2: Verdict
 
-**Goal:** real, funny verdicts with a luck factor.
+**Goal:** real, funny verdicts with a luck factor. Every fight names exactly one winner.
 
-- [ ] Create the Anthropic API key and add it to `.env.local`
+### Verdict rules
+
+- Always one winner: no ties, no draws, no refusals, even when both fighters are identical.
+- Each story is 2-4 sentences: fun and playful, but the outcome still follows logically from what the fighters can do.
+
+### Response schema (Zod)
+
+The shape of Claude's reply is defined by a Zod schema, not by instructions in the system prompt (`lib/judge-prompt.js`).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `oddsA` | integer | Fighter A's chance of winning, 5-95 |
+| `oddsB` | integer | Fighter B's chance of winning, 5-95; `oddsA + oddsB` = 100 |
+| `storyA` | string | 2-4 sentence story in which fighter A wins |
+| `storyB` | string | 2-4 sentence story in which fighter B wins |
+
+- Pass it to `client.messages.parse()` as `output_config: { format: zodOutputFormat(VerdictSchema) }`, with `zodOutputFormat` imported from `@anthropic-ai/sdk/helpers/zod`.
+- Give each field a `.describe()` text, since the prompt doesn't name the fields.
+- The schema doesn't replace the server checks: odds range, total of 100 and sentence count still need checking in code.
+
+### Get the Anthropic API key
+
+1. Go to the [Claude Console](https://platform.claude.com/) and sign in or create an account. It is separate from a claude.ai subscription.
+2. Add credits on the [Billing](https://platform.claude.com/settings/billing) page.
+3. Open [API keys](https://platform.claude.com/settings/keys) and click **Create key**. If other ways to connect are offered first, click **Somewhere else** or **Continue with an API key**.
+4. Name it (for example `battleground-local`), pick an expiry, link it to yourself and scope it to a single workspace. The expiry can't be changed later.
+5. Copy the key right away. It is shown only once.
+6. Create `.env.local` in the project root with this line:
+
+   ```
+   ANTHROPIC_API_KEY=your-key-here
+   ```
+
+7. Start the app with `npm run dev`, which loads `.env.local`. Restart it after changing the file.
+
+Never commit the key, paste it into a chat or put it in anything under `public/`. `.env.local` is already in `.gitignore`. If a key leaks, delete it in the Console and create a new one.
+
+### Tasks
+
+- [ ] Create the Anthropic API key and add it to `.env.local` (steps above)
+- [ ] Install the official SDK and Zod (`@anthropic-ai/sdk`, `zod`)
 - [ ] Build `/api/verdict` using `claude-sonnet-5-5` at low effort, written as a standard request/response handler so it can move to Vercel later
-- [ ] Have Claude return structured JSON: odds for each side and a short comedic story for each outcome
-- [ ] Pick the winner on the server with a weighted random roll
+- [ ] Have Claude return structured JSON (odds for each side and a story for each outcome) using the Zod schema above
+- [ ] Prompt for the verdict rules above: each story has one clear winner and is 2-4 sentences
+- [ ] Remove the "names must differ" rule from stage 1, so identical matchups are allowed
+- [ ] Tell identical fighters apart in the stories and the result (for example "the left duck" and "the right duck")
+- [ ] Pick the winner on the server with a weighted random roll, by side rather than by name
 - [ ] Keep odds within a range such as 5-95, so an underdog can always win
+- [ ] Check each response on the server: valid JSON, odds in range, both stories present and 2-4 sentences. Retry once if not
+- [ ] If Claude refuses or the retry also fails the check, return a generic playful story with a randomly picked winner. API errors such as a bad key or no network still show an error
 - [ ] Validate input on the server too
 - [ ] Connect the UI and render AI text with `textContent`
 
-**Done when:** running the same matchup several times gives believable odds, funny stories and an occasional upset. Group fighters ("10 cows") and silly ones ("my alarm clock") work.
+**Done when:** running the same matchup several times gives believable odds, funny 2-4 sentence stories and an occasional upset. Group fighters ("10 cows"), silly ones ("my alarm clock") and identical ones ("a duck" vs "a duck") all produce exactly one winner.
+
+---
 
 ## Stage 3: Art and cards
 
