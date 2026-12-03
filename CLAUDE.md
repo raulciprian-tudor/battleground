@@ -59,6 +59,10 @@ To test failures without cost, point `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` 
 
 Run `npm run attacks` after any change to `lib/judge-prompt.js`, `lib/art-prompt.js` or how names reach them, and read the stories. The cases are in `test/attacks.js`. Names that read like instructions are judged as odd fighter names. The layers of defense are listed in stage 6 of `project-build.md`.
 
+### Look and screens
+
+The design is a retro creature-battle arena, with original artwork only: no logos, characters or card designs from existing franchises. The Arena tab moves through three stages (setup, loading, result); `draw()` in `app.js` shows the right one and sets `body[data-scene]`, which `styles.css` uses to switch backgrounds. The crowd, pennants and floodlights are SVG tiles in `public/art/`. Fonts come from Google Fonts. Animations stop under `prefers-reduced-motion`.
+
 ## Rules
 
 - Insert fighter names and AI-generated text with `textContent` only.

@@ -14,9 +14,12 @@ const loading = document.querySelector('#loading');
 const requestError = document.querySelector('#request-error');
 const requestErrorText = document.querySelector('#request-error-text');
 const result = document.querySelector('#result');
+const newBattle = document.querySelector('#new-battle');
+const setupParts = [...document.querySelectorAll('[data-stage="setup"]')];
+const loadingNames = [document.querySelector('#loading-name-1'), document.querySelector('#loading-name-2')];
 const winnerHeading = document.querySelector('#winner');
 const story = document.querySelector('#story');
-const cards = [...document.querySelectorAll('.card')];
+const cards = [...document.querySelectorAll('#result .fighter')];
 
 const PLACEHOLDER = 'placeholder.svg';
 // A little longer than the server allows itself, so its own message normally arrives first.
@@ -25,6 +28,9 @@ const ART_TIMEOUT_MS = 130_000;
 const views = [...document.querySelectorAll('.view')];
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 
+// What the Arena tab is showing ('setup', 'loading' or 'result') and which tab is open.
+let stage = 'setup';
+let view = 'arena';
 // The fight on screen: { id, names, winnerIndex, fighters, art, artStatus }. For each side, art
 // is undefined while it is being painted, null if that failed, or the image. artStatus keeps
 // the HTTP status of a failure.
@@ -44,6 +50,7 @@ function showFieldError(index, message) {
 // A fight runs until its verdict and both pictures have arrived or failed.
 function setRunning(isRunning) {
   button.disabled = isRunning;
+  newBattle.disabled = isRunning;
   inputs.forEach((input) => { input.readOnly = isRunning; });
 }
 
@@ -52,12 +59,14 @@ function showResult({ fighters, winnerIndex, story: text }) {
   winnerHeading.textContent = `${fighters[winnerIndex].label} wins!`;
   cards.forEach((card, i) => {
     card.classList.toggle('winner', i === winnerIndex);
+    card.classList.toggle('loser', i !== winnerIndex);
     card.querySelector('.card-name').textContent = fighters[i].label;
-    card.querySelector('.card-odds').textContent = `Odds: ${fighters[i].odds}%`;
+    card.querySelector('.card-odds').textContent = `${fighters[i].odds}%`;
+    card.querySelector('.bar-fill').style.width = `${fighters[i].odds}%`;
   });
   story.textContent = text;
-  result.hidden = false;
-  winnerHeading.focus();
+  showStage('result');
+  winnerHeading.focus({ preventScroll: true });
 }
 
 async function requestArt(name) {
@@ -197,9 +206,32 @@ function startFight({ fighters, winnerIndex }) {
   return fight;
 }
 
+// Shows the open tab, and dresses the page to match what is on it.
+function draw() {
+  views.forEach((section) => { section.hidden = section.id !== view; });
+  viewButtons.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.view === view)));
+  setupParts.forEach((part) => { part.hidden = stage !== 'setup'; });
+  loading.hidden = stage !== 'loading';
+  result.hidden = stage !== 'result';
+  document.body.dataset.scene = view === 'dex' ? 'dex' : stage;
+}
+
 function showView(id) {
-  views.forEach((view) => { view.hidden = view.id !== id; });
-  viewButtons.forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.view === id)));
+  view = id;
+  draw();
+}
+
+function showStage(next) {
+  stage = next;
+  draw();
+  if (view === 'arena') window.scrollTo(0, 0);
+}
+
+// Back to the two corners, with the last names still filled in.
+function showSetup() {
+  showView('arena');
+  showStage('setup');
+  inputs[0].select();
 }
 
 form.addEventListener('submit', async (event) => {
@@ -213,14 +245,13 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  result.hidden = true;
   requestError.hidden = true;
   hideAccessPanel();
   setRunning(true);
-  loading.hidden = false;
+  loadingNames.forEach((plate, i) => { plate.textContent = names[i]; });
+  showStage('loading');
   try {
     const verdict = await postJson('/api/verdict', { fighters: names }, VERDICT_TIMEOUT_MS);
-    loading.hidden = true;
     const shown = startFight(verdict);
     showResult(verdict);
     // The verdict is already on screen, and each picture arrives in its own time.
@@ -229,6 +260,7 @@ form.addEventListener('submit', async (event) => {
     await Promise.all(pictures);
   } catch (err) {
     console.error(err);
+    if (stage === 'loading') showStage('setup');
     if (err.status === 401) {
       askForAccessCode(err.message, () => form.requestSubmit());
     } else {
@@ -236,7 +268,6 @@ form.addEventListener('submit', async (event) => {
       requestError.hidden = false;
     }
   } finally {
-    loading.hidden = true;
     setRunning(false);
   }
 });
@@ -245,6 +276,13 @@ document.querySelector('#request-retry').addEventListener('click', () => form.re
 cards.forEach((card, i) => card.querySelector('.retry-button').addEventListener('click', () => retryArt(i)));
 cards.forEach((card, i) => card.querySelector('.save-button').addEventListener('click', () => save(i)));
 viewButtons.forEach((tab) => tab.addEventListener('click', () => showView(tab.dataset.view)));
+newBattle.addEventListener('click', showSetup);
+// The empty BattleDex slot is redrawn with the list, so the click is caught on the list.
+document.querySelector('#dex-list').addEventListener('click', (event) => {
+  if (!event.target.closest('.slot-new')) return;
+  if (button.disabled) showView('arena');
+  else showSetup();
+});
 // Keeps this tab up to date when the BattleDex changes in another one.
 window.addEventListener('storage', refresh);
 setupDex(refresh);

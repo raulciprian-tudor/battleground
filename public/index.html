@@ -5,122 +5,226 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Battleground</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
-<body>
-  <main>
-    <header>
-      <h1>Battleground</h1>
-      <p>Name two fighters. Anything goes.</p>
-    </header>
-
-    <nav class="tabs" aria-label="Views">
-      <button type="button" data-view="arena" aria-pressed="true">Arena</button>
-      <button type="button" data-view="dex" aria-pressed="false">BattleDex (<span id="dex-count">0</span>)</button>
-    </nav>
-
-    <div id="dex-notice" class="notice" role="alert" hidden>
-      <p id="dex-notice-text"></p>
-      <button id="dex-repair" class="small-button" type="button"></button>
+<body data-scene="setup">
+  <div class="page">
+    <div class="arena" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="stand stand-1"><div class="crowd"></div></div>
+      <div class="stand stand-2"><div class="crowd"></div></div>
+      <div class="stand stand-3"><div class="crowd"></div></div>
+      <div class="stand stand-4"><div class="crowd"></div></div>
+      <div class="pennants"></div>
+      <div class="barrier"><span class="sign sign-1">GO GO GO!</span><span class="sign sign-2">BATTLE!</span><span class="sign sign-3">CHEER!</span><span class="sign sign-4">K.O.!</span><span class="sign sign-1">GO GO GO!</span><span class="sign sign-2">BATTLE!</span><span class="sign sign-3">CHEER!</span><span class="sign sign-4">K.O.!</span><span class="sign sign-1">GO GO GO!</span><span class="sign sign-2">BATTLE!</span><span class="sign sign-3">CHEER!</span><span class="sign sign-4">K.O.!</span></div>
+      <div class="field-grass"></div>
+      <div class="ring ring-outer"></div>
+      <div class="ring ring-inner"></div>
+      <div class="center-line"></div>
+      <div class="floodlight floodlight-left"></div>
+      <div class="floodlight floodlight-right"></div>
+      <div class="beam" style="--x:12%;--w:300px;--time:5.5s;--delay:-0s;--light:rgb(255 246 184 / .2)"></div>
+      <div class="beam" style="--x:36%;--w:240px;--time:7s;--delay:-2.5s;--light:rgb(124 228 255 / .18)"></div>
+      <div class="beam" style="--x:64%;--w:240px;--time:6.2s;--delay:-1s;--light:rgb(255 158 196 / .18)"></div>
+      <div class="beam" style="--x:88%;--w:300px;--time:5s;--delay:-3s;--light:rgb(255 246 184 / .2)"></div>
+      <div class="flash fx" style="--x:4%;--y:300px;--size:38px;--time:3.1s;--delay:-0.2s"></div>
+      <div class="flash fx" style="--x:13%;--y:470px;--size:30px;--time:4.2s;--delay:-1.9s"></div>
+      <div class="flash fx" style="--x:23%;--y:270px;--size:26px;--time:3.7s;--delay:-2.6s"></div>
+      <div class="flash fx" style="--x:37%;--y:385px;--size:34px;--time:2.9s;--delay:-0.9s"></div>
+      <div class="flash fx" style="--x:52%;--y:285px;--size:28px;--time:4.6s;--delay:-3.3s"></div>
+      <div class="flash fx" style="--x:63%;--y:450px;--size:36px;--time:3.4s;--delay:-1.2s"></div>
+      <div class="flash fx" style="--x:74%;--y:330px;--size:26px;--time:2.7s;--delay:-2.1s"></div>
+      <div class="flash fx" style="--x:86%;--y:545px;--size:40px;--time:3.9s;--delay:-0.5s"></div>
+      <div class="flash fx" style="--x:94%;--y:380px;--size:30px;--time:3.2s;--delay:-2.8s"></div>
+      <div class="flash fx" style="--x:7%;--y:560px;--size:28px;--time:4.4s;--delay:-3.8s"></div>
+      <div class="confetti fx" style="--x:7%;--w:8px;--h:14px;--time:5.0s;--delay:-0.00s;--color:#FFCC1D"></div>
+      <div class="confetti fx" style="--x:48%;--w:10px;--h:16px;--time:5.9s;--delay:-0.73s;--color:#FF6B5E"></div>
+      <div class="confetti fx" style="--x:89%;--w:12px;--h:18px;--time:6.8s;--delay:-1.46s;--color:#35D06C"></div>
+      <div class="confetti fx" style="--x:30%;--w:8px;--h:20px;--time:7.7s;--delay:-2.19s;--color:#7CE4FF"></div>
+      <div class="confetti fx" style="--x:71%;--w:10px;--h:14px;--time:8.6s;--delay:-2.92s;--color:#FFFDF4"></div>
+      <div class="confetti fx" style="--x:12%;--w:12px;--h:16px;--time:5.0s;--delay:-3.65s;--color:#FF9EC4"></div>
+      <div class="confetti fx" style="--x:53%;--w:8px;--h:18px;--time:5.9s;--delay:-4.38s;--color:#FFCC1D"></div>
+      <div class="confetti fx" style="--x:94%;--w:10px;--h:20px;--time:6.8s;--delay:-5.11s;--color:#FF6B5E"></div>
+      <div class="confetti fx" style="--x:35%;--w:12px;--h:14px;--time:7.7s;--delay:-5.84s;--color:#35D06C"></div>
+      <div class="confetti fx" style="--x:76%;--w:8px;--h:16px;--time:8.6s;--delay:-0.57s;--color:#7CE4FF"></div>
+      <div class="confetti fx" style="--x:17%;--w:10px;--h:18px;--time:5.0s;--delay:-1.30s;--color:#FFFDF4"></div>
+      <div class="confetti fx" style="--x:58%;--w:12px;--h:20px;--time:5.9s;--delay:-2.03s;--color:#FF9EC4"></div>
+      <div class="confetti fx" style="--x:99%;--w:8px;--h:14px;--time:6.8s;--delay:-2.76s;--color:#FFCC1D"></div>
+      <div class="confetti fx" style="--x:40%;--w:10px;--h:16px;--time:7.7s;--delay:-3.49s;--color:#FF6B5E"></div>
+      <div class="confetti fx" style="--x:81%;--w:12px;--h:18px;--time:8.6s;--delay:-4.22s;--color:#35D06C"></div>
+      <div class="confetti fx" style="--x:22%;--w:8px;--h:20px;--time:5.0s;--delay:-4.95s;--color:#7CE4FF"></div>
+      <div class="confetti fx" style="--x:63%;--w:10px;--h:14px;--time:5.9s;--delay:-5.68s;--color:#FFFDF4"></div>
+      <div class="confetti fx" style="--x:4%;--w:12px;--h:16px;--time:6.8s;--delay:-0.41s;--color:#FF9EC4"></div>
+      <div class="confetti fx" style="--x:45%;--w:8px;--h:18px;--time:7.7s;--delay:-1.14s;--color:#FFCC1D"></div>
+      <div class="confetti fx" style="--x:86%;--w:10px;--h:20px;--time:8.6s;--delay:-1.87s;--color:#FF6B5E"></div>
+      <div class="confetti fx" style="--x:27%;--w:12px;--h:14px;--time:5.0s;--delay:-2.60s;--color:#35D06C"></div>
+      <div class="confetti fx" style="--x:68%;--w:8px;--h:16px;--time:5.9s;--delay:-3.33s;--color:#7CE4FF"></div>
+      <div class="confetti fx" style="--x:9%;--w:10px;--h:18px;--time:6.8s;--delay:-4.06s;--color:#FFFDF4"></div>
+      <div class="confetti fx" style="--x:50%;--w:12px;--h:20px;--time:7.7s;--delay:-4.79s;--color:#FF9EC4"></div>
     </div>
-    <p id="dex-error" class="request-error" role="alert" hidden></p>
 
-    <div id="arena" class="view">
-      <form id="fight-form" novalidate>
-        <div class="field">
-          <label for="fighter-1">Fighter one</label>
-          <input id="fighter-1" type="text" placeholder="10 cows" autocomplete="off" aria-describedby="error-1">
-          <p class="field-error" id="error-1" aria-live="polite"></p>
-        </div>
-        <span class="versus" aria-hidden="true">VS</span>
-        <div class="field">
-          <label for="fighter-2">Fighter two</label>
-          <input id="fighter-2" type="text" placeholder="10 lions" autocomplete="off" aria-describedby="error-2">
-          <p class="field-error" id="error-2" aria-live="polite"></p>
-        </div>
-        <button id="fight-button" type="submit">Fight!</button>
-      </form>
+    <main>
+      <header class="masthead">
+        <h1>Battleground</h1>
+      </header>
 
-      <div id="loading" class="loading" role="status" hidden>
-        <div class="spinner" aria-hidden="true"></div>
-        <p>The fighters are warming up…</p>
+      <nav class="tabs" aria-label="Views">
+        <button type="button" data-view="arena" aria-pressed="true">Arena</button>
+        <button type="button" data-view="dex" aria-pressed="false">BattleDex <span id="dex-count">0</span></button>
+      </nav>
+
+      <div id="dex-notice" class="notice panel" role="alert" hidden>
+        <p id="dex-notice-text"></p>
+        <button id="dex-repair" class="small-button" type="button"></button>
+      </div>
+      <p id="dex-error" class="notice panel" role="alert" hidden></p>
+
+      <div id="arena" class="view">
+        <form id="fight-form" data-stage="setup" novalidate>
+            <section class="corner corner-red">
+              <div class="corner-head" aria-hidden="true"><span>PLAYER 1</span><span>RED CORNER</span></div>
+              <div class="corner-window"><svg class="silhouette" aria-hidden="true" viewBox="0 0 180 190"><path d="M52 26L70 52Q90 44 110 52L128 26L138 70Q158 92 148 122L166 150L134 146Q124 160 116 162L122 184H98L92 168H88L82 184H58L64 162Q52 158 46 146L14 150L32 122Q22 92 42 70Z" fill="#151A45" stroke="#FFFDF4" stroke-width="4" stroke-linejoin="round"/><text x="90" y="134" text-anchor="middle">?</text></svg></div>
+              <label for="fighter-1">Fighter one</label>
+              <input id="fighter-1" type="text" placeholder="10 cows" autocomplete="off" aria-describedby="error-1">
+              <p class="field-error" id="error-1" aria-live="polite"></p>
+            </section>
+            <svg class="versus" aria-hidden="true" viewBox="0 0 150 150"><path d="M75 3L91 35L125 20L116 56L148 74L117 94L130 129L94 117L76 147L58 117L22 131L33 95L3 75L34 57L22 21L58 35Z" fill="#FFCC1D" stroke="#151A45" stroke-width="6" stroke-linejoin="round"/><text x="75" y="95" text-anchor="middle" class="vs-text">VS</text></svg>
+            <section class="corner corner-blue">
+              <div class="corner-head" aria-hidden="true"><span>PLAYER 2</span><span>BLUE CORNER</span></div>
+              <div class="corner-window"><svg class="silhouette" aria-hidden="true" viewBox="0 0 180 190"><path d="M90 16Q140 20 148 72Q168 80 166 108Q164 128 146 126Q142 150 124 158L132 184H104L98 166H82L76 184H48L56 158Q38 150 34 126Q16 128 14 108Q12 80 32 72Q40 20 90 16Z" fill="#151A45" stroke="#FFFDF4" stroke-width="4" stroke-linejoin="round"/><text x="90" y="122" text-anchor="middle">?</text></svg></div>
+              <label for="fighter-2">Fighter two</label>
+              <input id="fighter-2" type="text" placeholder="10 lions" autocomplete="off" aria-describedby="error-2">
+              <p class="field-error" id="error-2" aria-live="polite"></p>
+            </section>
+            <button id="fight-button" type="submit">Fight!</button>
+        </form>
+
+        <div id="request-error" class="notice panel" role="alert" hidden>
+          <p id="request-error-text"></p>
+          <button id="request-retry" class="small-button" type="button">Try again</button>
+        </div>
+
+        <form id="access-form" class="access panel" hidden>
+          <p id="access-message" role="alert"></p>
+          <label for="access-code">Access code</label>
+          <div class="access-row">
+            <input id="access-code" type="password" autocomplete="current-password" maxlength="100">
+            <button class="small-button" type="submit">Unlock</button>
+          </div>
+        </form>
+
+        <p class="dialog intro" data-stage="setup">Name two fighters. Anything goes! Animals, armies, alarm clocks...</p>
+
+        <section id="loading" aria-labelledby="loading-title" hidden>
+          <h2 id="loading-title">A wild battle begins!</h2>
+          <div class="matchup">
+            <div class="side side-red"><svg class="silhouette" aria-hidden="true" viewBox="0 0 180 190"><path d="M52 26L70 52Q90 44 110 52L128 26L138 70Q158 92 148 122L166 150L134 146Q124 160 116 162L122 184H98L92 168H88L82 184H58L64 162Q52 158 46 146L14 150L32 122Q22 92 42 70Z" fill="#151A45" stroke="#FFFDF4" stroke-width="4" stroke-linejoin="round"/><text x="90" y="134" text-anchor="middle">?</text></svg><p class="plate" id="loading-name-1"></p></div>
+            <div class="side side-blue"><svg class="silhouette" aria-hidden="true" viewBox="0 0 180 190"><path d="M90 16Q140 20 148 72Q168 80 166 108Q164 128 146 126Q142 150 124 158L132 184H104L98 166H82L76 184H48L56 158Q38 150 34 126Q16 128 14 108Q12 80 32 72Q40 20 90 16Z" fill="#151A45" stroke="#FFFDF4" stroke-width="4" stroke-linejoin="round"/><text x="90" y="122" text-anchor="middle">?</text></svg><p class="plate" id="loading-name-2"></p></div>
+            <svg class="clash" aria-hidden="true" viewBox="0 0 150 150"><path d="M75 3L91 35L125 20L116 56L148 74L117 94L130 129L94 117L76 147L58 117L22 131L33 95L3 75L34 57L22 21L58 35Z" fill="#FFCC1D" stroke="#151A45" stroke-width="6" stroke-linejoin="round"/><text x="75" y="95" text-anchor="middle" class="vs-text">VS</text></svg>
+          </div>
+          <div class="dialog warming" role="status">
+            <svg class="orb-big" aria-hidden="true" viewBox="0 0 76 76"><circle cx="38" cy="38" r="33" fill="#FFFDF4" stroke="#151A45" stroke-width="6"/><path d="M38 5A33 33 0 0 1 71 38H38Z" fill="#FFCC1D"/><path d="M38 71A33 33 0 0 1 5 38H38Z" fill="#1E8E4A"/><circle cx="38" cy="38" r="11" fill="#FFFDF4" stroke="#151A45" stroke-width="5"/></svg>
+            <div>
+              <p>The fighters are warming up<span class="dots">...</span></p>
+              <div class="charge" aria-hidden="true"><span style="--delay:0.0s"></span><span style="--delay:0.1s"></span><span style="--delay:0.2s"></span><span style="--delay:0.3s"></span><span style="--delay:0.4s"></span><span style="--delay:0.5s"></span><span style="--delay:0.6s"></span><span style="--delay:0.7s"></span><span style="--delay:0.8s"></span><span style="--delay:0.9s"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="result" aria-labelledby="winner" hidden>
+          <h2 id="winner" tabindex="-1"></h2>
+          <div class="fighters">
+            <div class="fighter">
+              <div class="rays" aria-hidden="true"></div>
+              <article class="card">
+                <svg class="crown" aria-hidden="true" viewBox="0 0 132 94"><path d="M10 80L6 20L38 46L66 6L94 46L126 20L122 80Z" fill="#FFCC1D" stroke="#151A45" stroke-width="7" stroke-linejoin="round"/><circle cx="66" cy="60" r="10" fill="#D42A20" stroke="#151A45" stroke-width="4"/><circle cx="34" cy="64" r="6" fill="#1F55C4"/><circle cx="98" cy="64" r="6" fill="#1E8E4A"/></svg>
+                <h3 class="card-name"></h3>
+                <div class="card-window">
+                  <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
+                  <span class="knockout" aria-hidden="true">K.O.</span>
+                  <div class="art-loading" aria-hidden="true">
+                    <div class="orb"></div>
+                    <p>Painting…</p>
+                  </div>
+                </div>
+                <p class="ribbon" aria-hidden="true">WINNER</p>
+                <div class="art-problem" role="alert" hidden>
+                  <p class="art-problem-text"></p>
+                  <button class="small-button retry-button" type="button">Retry art</button>
+                </div>
+                <div class="chance">
+                  <p class="chance-label"><span>Win chance</span><span class="card-odds"></span></p>
+                  <div class="bar" aria-hidden="true"><div class="bar-fill"></div></div>
+                </div>
+                <p class="card-record" hidden></p>
+                <button class="small-button save-button" type="button">Save to BattleDex</button>
+                <p class="save-error" role="alert" hidden></p>
+              </article>
+              <svg class="spark spark-1" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg><svg class="spark spark-2" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg><svg class="spark spark-3" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="fighter">
+              <div class="rays" aria-hidden="true"></div>
+              <article class="card">
+                <svg class="crown" aria-hidden="true" viewBox="0 0 132 94"><path d="M10 80L6 20L38 46L66 6L94 46L126 20L122 80Z" fill="#FFCC1D" stroke="#151A45" stroke-width="7" stroke-linejoin="round"/><circle cx="66" cy="60" r="10" fill="#D42A20" stroke="#151A45" stroke-width="4"/><circle cx="34" cy="64" r="6" fill="#1F55C4"/><circle cx="98" cy="64" r="6" fill="#1E8E4A"/></svg>
+                <h3 class="card-name"></h3>
+                <div class="card-window">
+                  <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
+                  <span class="knockout" aria-hidden="true">K.O.</span>
+                  <div class="art-loading" aria-hidden="true">
+                    <div class="orb"></div>
+                    <p>Painting…</p>
+                  </div>
+                </div>
+                <p class="ribbon" aria-hidden="true">WINNER</p>
+                <div class="art-problem" role="alert" hidden>
+                  <p class="art-problem-text"></p>
+                  <button class="small-button retry-button" type="button">Retry art</button>
+                </div>
+                <div class="chance">
+                  <p class="chance-label"><span>Win chance</span><span class="card-odds"></span></p>
+                  <div class="bar" aria-hidden="true"><div class="bar-fill"></div></div>
+                </div>
+                <p class="card-record" hidden></p>
+                <button class="small-button save-button" type="button">Save to BattleDex</button>
+                <p class="save-error" role="alert" hidden></p>
+              </article>
+              <svg class="spark spark-1" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg><svg class="spark spark-2" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg><svg class="spark spark-3" aria-hidden="true" viewBox="0 0 64 64"><path d="M32 2L39 25L62 32L39 39L32 62L25 39L2 32L25 25Z" stroke="#151A45" stroke-width="4" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <p id="story" class="dialog story"></p>
+          <button id="new-battle" class="big-button" type="button">New battle</button>
+        </section>
       </div>
 
-      <div id="request-error" class="request-error" role="alert" hidden>
-        <p id="request-error-text"></p>
-        <button id="request-retry" class="small-button" type="button">Try again</button>
-      </div>
-
-      <form id="access-form" class="access" hidden>
-        <p id="access-message" role="alert"></p>
-        <label for="access-code">Access code</label>
-        <div class="access-row">
-          <input id="access-code" type="password" autocomplete="current-password" maxlength="100">
-          <button class="small-button" type="submit">Unlock</button>
+      <section id="dex" class="view" aria-labelledby="dex-title" hidden>
+        <div class="device">
+          <header class="device-head">
+            <svg class="lenses" aria-hidden="true" viewBox="0 0 116 62"><circle cx="31" cy="31" r="27" fill="#7CE4FF" stroke="#FFFDF4" stroke-width="6"/><circle cx="23" cy="22" r="8" fill="#FFFFFF"/><circle cx="73" cy="14" r="8" fill="#FF6B5E" stroke="#151A45" stroke-width="3"/><circle cx="93" cy="14" r="8" fill="#FFCC1D" stroke="#151A45" stroke-width="3"/><circle cx="73" cy="38" r="8" fill="#35D06C" stroke="#151A45" stroke-width="3"/></svg>
+            <h2 id="dex-title">BattleDex</h2>
+            <p id="dex-total"></p>
+          </header>
+          <div id="dex-screen">
+            <div id="dex-list"></div>
+          </div>
         </div>
-      </form>
-
-      <section id="result" aria-labelledby="winner" hidden>
-        <h2 id="winner" tabindex="-1"></h2>
-        <div class="cards">
-          <article class="card">
-            <h3 class="card-name"></h3>
-            <div class="card-window">
-              <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
-              <div class="art-loading" aria-hidden="true">
-                <div class="spinner"></div>
-                <p>Painting…</p>
-              </div>
-            </div>
-            <div class="art-problem" role="alert" hidden>
-              <p class="art-problem-text"></p>
-              <button class="small-button retry-button" type="button">Retry art</button>
-            </div>
-            <p class="card-odds"></p>
-            <p class="card-record" hidden></p>
-            <button class="small-button save-button" type="button">Save to BattleDex</button>
-            <p class="save-error" role="alert" hidden></p>
-          </article>
-          <article class="card">
-            <h3 class="card-name"></h3>
-            <div class="card-window">
-              <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
-              <div class="art-loading" aria-hidden="true">
-                <div class="spinner"></div>
-                <p>Painting…</p>
-              </div>
-            </div>
-            <div class="art-problem" role="alert" hidden>
-              <p class="art-problem-text"></p>
-              <button class="small-button retry-button" type="button">Retry art</button>
-            </div>
-            <p class="card-odds"></p>
-            <p class="card-record" hidden></p>
-            <button class="small-button save-button" type="button">Save to BattleDex</button>
-            <p class="save-error" role="alert" hidden></p>
-          </article>
-        </div>
-        <p id="story" class="story"></p>
       </section>
-    </div>
 
-    <section id="dex" class="view" aria-labelledby="dex-title" hidden>
-      <h2 id="dex-title">BattleDex</h2>
-      <p id="dex-empty" class="empty">No characters yet. Win or lose, save a fighter after a fight.</p>
-      <div id="dex-list" class="cards"></div>
-    </section>
+      <template id="dex-card">
+        <article class="entry">
+          <div class="entry-head"><h3 class="card-name"></h3><span class="entry-number"></span></div>
+          <div class="card-window"><img class="card-art" alt="" width="384" height="288"></div>
+          <p class="entry-record"><span class="wins"></span> <span class="losses"></span></p>
+          <button class="small-button delete-button" type="button">Delete</button>
+        </article>
+      </template>
 
-    <template id="dex-card">
-      <article class="card">
-        <h3 class="card-name"></h3>
-        <div class="card-window">
-          <img class="card-art" alt="" width="384" height="288">
-        </div>
-        <p class="card-record"></p>
-        <button class="small-button delete-button" type="button">Delete</button>
-      </article>
-    </template>
-  </main>
+      <template id="dex-slots">
+        <button class="slot slot-new" type="button"><span class="slot-mark" aria-hidden="true">?</span><span class="entry-number"></span><span>Win or lose, save a fighter after a battle</span></button>
+        <div class="slot slot-locked" aria-hidden="true"><span class="slot-mark">?</span><span class="entry-number"></span></div>
+      </template>
+    </main>
+  </div>
 </body>
 </html>
