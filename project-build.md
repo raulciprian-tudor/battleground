@@ -161,16 +161,16 @@ If image requests are rejected although the key is valid, check the account's cr
 
 **Goal:** save characters, reuse their art and track their records.
 
-- [ ] Keep all storage code in one file, to make a future backend easier
-- [ ] Define a character: `id`, name, image, wins, losses, date created
-- [ ] Downsize images to about 384px wide JPEG before saving
-- [ ] Add a Save button for each fighter
-- [ ] Match names ignoring case and extra spaces
-- [ ] Reuse saved art and skip the `/api/art` call
-- [ ] Update records after fights, counting the current fight when a character is saved right after it
-- [ ] Prevent one fight from being counted twice
-- [ ] Add a BattleDex view with cards and records, plus delete
-- [ ] Handle full or corrupted localStorage with a clear message
+- [x] Keep all storage code in one file, to make a future backend easier
+- [x] Define a character: `id`, name, image, wins, losses, date created
+- [x] Downsize images to about 384px wide JPEG before saving
+- [x] Add a Save button for each fighter
+- [x] Match names ignoring case and extra spaces
+- [x] Reuse saved art and skip the `/api/art` call
+- [x] Update records after fights, counting the current fight when a character is saved right after it
+- [x] Prevent one fight from being counted twice
+- [x] Add a BattleDex view with cards and records, plus delete
+- [x] Handle full or corrupted localStorage with a clear message
 
 **Done when:** saved characters survive a page reload, a repeat fighter makes no image request (check the Network tab) and records are correct.
 

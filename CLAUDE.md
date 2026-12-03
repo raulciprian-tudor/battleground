@@ -36,9 +36,15 @@ Claude does not choose the winner. It returns odds and one story per possible wi
 
 ### Art flow (stage 3)
 
-After showing the verdict, `app.js` posts `{ fighter: name }` to `/api/art` once per card, in parallel, and gets `{ image }` as a JPEG data URL. It sends `name`, not `label`. Each card handles its own failure with `placeholder.svg`, and a fight counter drops images that arrive after a newer fight has started.
+After showing the verdict, `app.js` posts `{ fighter: name }` to `/api/art` once per card, in parallel, and gets `{ image }` as a JPEG data URL. It sends `name`, not `label`. Each card handles its own failure with `placeholder.svg`, and art that arrives after a newer fight has started is dropped. Fighters saved in the BattleDex reuse their art and make no request.
 
 `api/art.js` validates input and maps errors (422 for a moderation refusal, 502 otherwise), `lib/art.js` calls OpenAI and `lib/art-prompt.js` holds the fixed style prompt. The model and request settings are listed in stage 3 of `project-build.md`. Every art request costs money.
+
+### BattleDex (stage 4)
+
+`public/js/storage.js` is the only file that touches localStorage; keep it that way so a backend can replace it. Names match through `matchKey` (case and extra spaces ignored). A fight is counted when its verdict arrives, or when a fighter is saved right after it, and each character's `lastFightId` stops it being counted twice. Mirror matches (the same name on both sides) don't change records. Damaged data is never overwritten until the player resets or removes it.
+
+`app.js` runs the fight and the Save controls, `dex-view.js` draws the BattleDex view, and `image.js` downsizes art before it is saved.
 
 ## Rules
 

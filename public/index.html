@@ -15,56 +15,92 @@
       <p>Name two fighters. Anything goes.</p>
     </header>
 
-    <form id="fight-form" novalidate>
-      <div class="field">
-        <label for="fighter-1">Fighter one</label>
-        <input id="fighter-1" type="text" placeholder="10 cows" autocomplete="off" aria-describedby="error-1">
-        <p class="field-error" id="error-1" aria-live="polite"></p>
-      </div>
-      <span class="versus" aria-hidden="true">VS</span>
-      <div class="field">
-        <label for="fighter-2">Fighter two</label>
-        <input id="fighter-2" type="text" placeholder="10 lions" autocomplete="off" aria-describedby="error-2">
-        <p class="field-error" id="error-2" aria-live="polite"></p>
-      </div>
-      <button id="fight-button" type="submit">Fight!</button>
-    </form>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" data-view="arena" aria-pressed="true">Arena</button>
+      <button type="button" data-view="dex" aria-pressed="false">BattleDex (<span id="dex-count">0</span>)</button>
+    </nav>
 
-    <div id="loading" class="loading" role="status" hidden>
-      <div class="spinner" aria-hidden="true"></div>
-      <p>The fighters are warming up…</p>
+    <div id="dex-notice" class="notice" role="alert" hidden>
+      <p id="dex-notice-text"></p>
+      <button id="dex-repair" class="small-button" type="button"></button>
+    </div>
+    <p id="dex-error" class="request-error" role="alert" hidden></p>
+
+    <div id="arena" class="view">
+      <form id="fight-form" novalidate>
+        <div class="field">
+          <label for="fighter-1">Fighter one</label>
+          <input id="fighter-1" type="text" placeholder="10 cows" autocomplete="off" aria-describedby="error-1">
+          <p class="field-error" id="error-1" aria-live="polite"></p>
+        </div>
+        <span class="versus" aria-hidden="true">VS</span>
+        <div class="field">
+          <label for="fighter-2">Fighter two</label>
+          <input id="fighter-2" type="text" placeholder="10 lions" autocomplete="off" aria-describedby="error-2">
+          <p class="field-error" id="error-2" aria-live="polite"></p>
+        </div>
+        <button id="fight-button" type="submit">Fight!</button>
+      </form>
+
+      <div id="loading" class="loading" role="status" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>The fighters are warming up…</p>
+      </div>
+
+      <p id="request-error" class="request-error" role="alert" hidden></p>
+
+      <section id="result" aria-labelledby="winner" hidden>
+        <h2 id="winner" tabindex="-1"></h2>
+        <div class="cards">
+          <article class="card">
+            <h3 class="card-name"></h3>
+            <div class="card-window">
+              <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
+              <div class="art-loading" aria-hidden="true">
+                <div class="spinner"></div>
+                <p>Painting…</p>
+              </div>
+            </div>
+            <p class="card-odds"></p>
+            <p class="card-record" hidden></p>
+            <button class="small-button save-button" type="button">Save to BattleDex</button>
+            <p class="save-error" role="alert" hidden></p>
+          </article>
+          <article class="card">
+            <h3 class="card-name"></h3>
+            <div class="card-window">
+              <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
+              <div class="art-loading" aria-hidden="true">
+                <div class="spinner"></div>
+                <p>Painting…</p>
+              </div>
+            </div>
+            <p class="card-odds"></p>
+            <p class="card-record" hidden></p>
+            <button class="small-button save-button" type="button">Save to BattleDex</button>
+            <p class="save-error" role="alert" hidden></p>
+          </article>
+        </div>
+        <p id="story" class="story"></p>
+      </section>
     </div>
 
-    <p id="request-error" class="request-error" role="alert" hidden></p>
-
-    <section id="result" aria-labelledby="winner" hidden>
-      <h2 id="winner" tabindex="-1"></h2>
-      <div class="cards">
-        <article class="card">
-          <h3 class="card-name"></h3>
-          <div class="card-window">
-            <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
-            <div class="art-loading" aria-hidden="true">
-              <div class="spinner"></div>
-              <p>Painting…</p>
-            </div>
-          </div>
-          <p class="card-odds"></p>
-        </article>
-        <article class="card">
-          <h3 class="card-name"></h3>
-          <div class="card-window">
-            <img class="card-art" src="placeholder.svg" alt="" width="1024" height="768">
-            <div class="art-loading" aria-hidden="true">
-              <div class="spinner"></div>
-              <p>Painting…</p>
-            </div>
-          </div>
-          <p class="card-odds"></p>
-        </article>
-      </div>
-      <p id="story" class="story"></p>
+    <section id="dex" class="view" aria-labelledby="dex-title" hidden>
+      <h2 id="dex-title">BattleDex</h2>
+      <p id="dex-empty" class="empty">No characters yet. Win or lose, save a fighter after a fight.</p>
+      <div id="dex-list" class="cards"></div>
     </section>
+
+    <template id="dex-card">
+      <article class="card">
+        <h3 class="card-name"></h3>
+        <div class="card-window">
+          <img class="card-art" alt="" width="384" height="288">
+        </div>
+        <p class="card-record"></p>
+        <button class="small-button delete-button" type="button">Delete</button>
+      </article>
+    </template>
   </main>
 </body>
 </html>
