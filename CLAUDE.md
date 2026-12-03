@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Battleground: type two fighters, get a comedic AI verdict on who would win, plus creature-card art for each. A small app for friends. The stack is HTML, CSS and vanilla JS (ES modules), with Claude for verdicts, OpenAI for art, localStorage for saved characters and Vercel for hosting.
+
+`project-brief.md` defines the scope. `project-build.md` is the staged plan: work one stage at a time, meet its "Done when" checks before starting the next, and tick off its checkboxes. Stages 1-6 are local only; Vercel is set up in stage 7.
+
+## Commands
+
+```bash
+npm run dev            # http://localhost:3000, loads .env.local if present (Node >= 22.9)
+PORT=4000 npm run dev  # another port
+```
+
+There is no build step, linter or test suite.
+
+Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: handlers are loaded with `import()` and stay cached. Files in `public/` are read on each request.
+
+## Architecture
+
+- `server.js` is a local-only stand-in for Vercel. It serves `public/` and maps `/api/<name>` to `api/<name>.js`, calling the export named after the HTTP method.
+- API handlers use the web-standard signature (`export async function POST(request)` returning a `Response`) so they can move to Vercel in stage 7. Keep Node-specific `req`/`res` code in `server.js`. Request bodies are capped at 10 KB there.
+- `lib/` holds server-only modules, such as the judge's system prompt. Anything under `public/` is served to the browser, so keys and prompts stay out of it.
+- `public/js/validate.js` holds the input rules for both sides: the browser uses it now, and the server is meant to import the same file (stage 2).
+
+### Verdict flow (stage 2)
+
+`public/js/app.js` posts `{ fighters: [a, b] }` to `/api/verdict` and expects `{ fighters: [{ name, odds }, { name, odds }], winnerIndex, story }`.
+
+Claude does not choose the winner. It returns odds and one story per possible winner, and the server does a weighted random roll and sends only the matching story. The reply's shape comes from a Zod schema passed as structured output, so `lib/judge-prompt.js` deliberately contains no format instructions. Odds limits, story length and the fallback for refusals are listed in stage 2 of `project-build.md`.
+
+Check `api/verdict.js` for the current state: stage 1 left it returning a hardcoded verdict.
+
+## Rules
+
+- Insert fighter names and AI-generated text with `textContent` only.
+- Fighter names are untrusted input that ends up inside prompts.
+- Any kind of fighter is allowed, including groups ("10 cows" is one fighter with one image) and silly ones.
