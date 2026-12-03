@@ -15,7 +15,7 @@ npm run dev            # http://localhost:3000, loads .env.local if present (Nod
 PORT=4000 npm run dev  # another port
 ```
 
-There is no build step, linter or test suite.
+Run `npm install` first. There is no build step, linter or test suite.
 
 Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: handlers are loaded with `import()` and stay cached. Files in `public/` are read on each request.
 
@@ -24,15 +24,15 @@ Restart the server after editing anything in `api/` or `lib/`, or `.env.local`: 
 - `server.js` is a local-only stand-in for Vercel. It serves `public/` and maps `/api/<name>` to `api/<name>.js`, calling the export named after the HTTP method.
 - API handlers use the web-standard signature (`export async function POST(request)` returning a `Response`) so they can move to Vercel in stage 7. Keep Node-specific `req`/`res` code in `server.js`. Request bodies are capped at 10 KB there.
 - `lib/` holds server-only modules, such as the judge's system prompt. Anything under `public/` is served to the browser, so keys and prompts stay out of it.
-- `public/js/validate.js` holds the input rules for both sides: the browser uses it now, and the server is meant to import the same file (stage 2).
+- `public/js/validate.js` holds the input rules for both sides: the browser and `api/verdict.js` import the same file.
 
 ### Verdict flow (stage 2)
 
-`public/js/app.js` posts `{ fighters: [a, b] }` to `/api/verdict` and expects `{ fighters: [{ name, odds }, { name, odds }], winnerIndex, story }`.
+`public/js/app.js` posts `{ fighters: [a, b] }` to `/api/verdict` and expects `{ fighters: [{ name, label, odds }, { name, label, odds }], winnerIndex, story }`. `name` is the cleaned input; `label` is what to display, and differs only for identical fighters ("The left duck").
 
 Claude does not choose the winner. It returns odds and one story per possible winner, and the server does a weighted random roll and sends only the matching story. The reply's shape comes from a Zod schema passed as structured output, so `lib/judge-prompt.js` deliberately contains no format instructions. Odds limits, story length and the fallback for refusals are listed in stage 2 of `project-build.md`.
 
-Check `api/verdict.js` for the current state: stage 1 left it returning a hardcoded verdict.
+`api/verdict.js` validates input, `lib/judge.js` calls Claude (retry once, generic fallback on refusal or a second bad reply, API errors become a 502), `lib/verdict-schema.js` holds the schema and `lib/verdict-rules.js` holds the server checks, the roll, labels and the fallback.
 
 ## Rules
 
